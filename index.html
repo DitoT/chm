@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1">
+<title>შევხვდეთ ვჭამოთ რამე?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+Georgian:wght@500;700;900&family=Noto+Sans+Georgian:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --cream:#FFF3E4;
+    --peach:#FFD9B7;
+    --coral:#FF6F59;
+    --coral-dark:#E85A45;
+    --plum:#3D2B3D;
+    --gold:#FFC857;
+    --pink-glow:#FFB4A2;
+    --card-bg:#FFFBF5;
+  }
+
+  *{box-sizing:border-box;}
+
+  html,body{
+    margin:0;
+    padding:0;
+    height:100%;
+    overflow:hidden;
+  }
+
+  body{
+    font-family:'Noto Sans Georgian', sans-serif;
+    background:
+      radial-gradient(circle at 15% 20%, var(--peach) 0%, transparent 55%),
+      radial-gradient(circle at 85% 80%, var(--pink-glow) 0%, transparent 50%),
+      var(--cream);
+    color:var(--plum);
+    min-height:100%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+    padding:max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right)) max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+    position:relative;
+  }
+
+  .scene{
+    position:relative;
+    width:100%;
+    max-width:520px;
+    display:flex;
+    justify-content:center;
+  }
+
+  /* ---------- Card shared ---------- */
+  .card{
+    background:var(--card-bg);
+    border-radius:32px;
+    padding:clamp(32px, 6vw, 56px) clamp(24px, 6vw, 48px);
+    width:100%;
+    box-shadow:0 24px 60px rgba(61,43,61,0.18), 0 2px 8px rgba(61,43,61,0.06);
+    text-align:center;
+    position:relative;
+    overflow:visible;
+  }
+
+  /* ---------- Screen 1 : the question ---------- */
+  .eyebrow{
+    font-weight:700;
+    letter-spacing:.14em;
+    font-size:.78rem;
+    color:var(--coral-dark);
+    margin:0 0 10px;
+    text-transform:uppercase;
+  }
+
+  .question{
+    font-family:'Noto Serif Georgian', serif;
+    font-weight:900;
+    font-size:clamp(2rem, 7vw, 3.1rem);
+    line-height:1.15;
+    margin:0 0 8px;
+  }
+
+  .question span{
+    color:var(--coral);
+    text-decoration:underline;
+    text-decoration-style:wavy;
+    text-decoration-color:var(--gold);
+    text-decoration-thickness:3px;
+    text-underline-offset:6px;
+  }
+
+  .sub-question{
+    margin:0 0 32px;
+    font-size:clamp(.95rem, 2.4vw, 1.05rem);
+    color:rgba(61,43,61,0.65);
+  }
+
+  .buttons{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    align-items:center;
+    flex-wrap:wrap;
+  }
+
+  .btn{
+    font-family:'Noto Sans Georgian', sans-serif;
+    font-weight:700;
+    font-size:1.15rem;
+    padding:16px 40px;
+    border-radius:999px;
+    cursor:pointer;
+    border:none;
+    transition:transform .15s ease, box-shadow .15s ease, left .35s cubic-bezier(.22,1,.36,1), top .35s cubic-bezier(.22,1,.36,1), rotate .35s ease;
+    -webkit-tap-highlight-color:transparent;
+    user-select:none;
+    -webkit-touch-callout:none;
+    touch-action:none;
+  }
+
+  .btn.yes{
+    background:linear-gradient(135deg, var(--coral), var(--coral-dark));
+    color:#fff;
+    box-shadow:0 10px 24px rgba(232,90,69,0.35);
+  }
+  .btn.yes:hover{ transform:translateY(-2px) scale(1.03); box-shadow:0 14px 30px rgba(232,90,69,0.42);}
+  .btn.yes:active{ transform:translateY(0) scale(.97); }
+
+  .btn.no{
+    background:transparent;
+    color:var(--plum);
+    border:2px solid var(--plum);
+  }
+
+  /* placeholder that reserves layout space while the real button flees */
+  .no-slot{
+    width:126px;
+    height:54px;
+    display:inline-block;
+    visibility:hidden;
+  }
+
+  #noBtn{
+    position:fixed;
+    z-index:40;
+    will-change:left, top, rotate;
+  }
+
+  @keyframes wiggle{
+    0%,100%{ rotate:0deg; }
+    25%{ rotate:-4deg; }
+    75%{ rotate:4deg; }
+  }
+  #noBtn.idle{ animation:wiggle 2.4s ease-in-out infinite; }
+
+  /* ---------- Screen 2 : the result ---------- */
+  .result-card{ display:none; }
+  .result-card.active{ display:block; }
+
+  .glow-burst{
+    position:absolute;
+    inset:0;
+    border-radius:32px;
+    background:radial-gradient(circle at 50% 40%, rgba(255,200,87,0.55), rgba(255,111,89,0.15) 45%, transparent 70%);
+    opacity:0;
+    transform:scale(.6);
+    animation:burstIn .9s ease-out forwards;
+    pointer-events:none;
+  }
+  @keyframes burstIn{
+    0%{ opacity:0; transform:scale(.5); }
+    45%{ opacity:1; transform:scale(1.08); }
+    100%{ opacity:.55; transform:scale(1); }
+  }
+
+  .result-text{
+    font-family:'Noto Serif Georgian', serif;
+    font-weight:900;
+    font-size:clamp(2.1rem, 8vw, 3.4rem);
+    margin:0 0 14px;
+    position:relative;
+    z-index:2;
+    opacity:0;
+    animation:popIn .6s .25s cubic-bezier(.22,1.4,.36,1) forwards;
+  }
+  .result-text span{ color:var(--gold); text-shadow:0 2px 0 rgba(232,90,69,0.15); }
+
+  @keyframes popIn{
+    0%{ opacity:0; transform:translateY(18px) scale(.85); }
+    100%{ opacity:1; transform:translateY(0) scale(1); }
+  }
+
+  .result-sub{
+    position:relative; z-index:2;
+    margin:0;
+    font-size:clamp(1rem, 2.6vw, 1.15rem);
+    color:rgba(61,43,61,0.7);
+    opacity:0;
+    animation:popIn .6s .5s cubic-bezier(.22,1.4,.36,1) forwards;
+  }
+
+  /* sparkles + confetti live in a full-screen fixed layer */
+  .fx-layer{
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    overflow:hidden;
+    z-index:5;
+  }
+
+  .sparkle{
+    position:absolute;
+    width:var(--s, 6px);
+    height:var(--s, 6px);
+    background:var(--gold);
+    border-radius:50%;
+    box-shadow:0 0 8px 2px rgba(255,200,87,0.8);
+    opacity:0;
+    animation:twinkle 1.6s ease-in-out var(--d, 0s) infinite;
+  }
+  @keyframes twinkle{
+    0%,100%{ opacity:0; transform:scale(.4); }
+    50%{ opacity:1; transform:scale(1.15); }
+  }
+
+  .confetti{
+    position:absolute;
+    top:-5%;
+    width:9px;
+    height:14px;
+    background:var(--c, var(--coral));
+    opacity:.9;
+    animation:fall var(--dur, 3.2s) linear var(--delay, 0s) forwards;
+    border-radius:2px;
+  }
+  @keyframes fall{
+    0%{ transform:translateY(0) rotate(0deg); opacity:1; }
+    100%{ transform:translateY(115vh) rotate(540deg); opacity:.85; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    #noBtn.idle{ animation:none; }
+    .btn{ transition:left .15s linear, top .15s linear; }
+    .sparkle, .confetti, .glow-burst, .result-text, .result-sub{ animation-duration:.01s !important; }
+  }
+
+  @media (max-width:380px){
+    .btn{ padding:14px 30px; font-size:1.05rem; }
+  }
+</style>
+</head>
+<body>
+
+  <div class="scene">
+    <section class="card" id="askCard">
+      <h1 class="question">შევხვდეთ <span>ვჭამოთ</span> რამე?</h1>
+      <div class="buttons">
+        <button class="btn yes" id="yesBtn">კი</button>
+        <span class="no-slot" id="noSlot"></span>
+      </div>
+    </section>
+
+    <section class="card result-card" id="resultCard">
+      <div class="glow-burst"></div>
+      <h1 class="result-text">კარგი <span>გოგო</span> ხარ</h1>
+      <p class="result-sub">მადლობა, რომ თანახმა ხარ 🎉</p>
+    </section>
+  </div>
+
+  <button class="btn no idle" id="noBtn">არა</button>
+
+  <div class="fx-layer" id="fxLayer"></div>
+
+<script>
+(function(){
+  const noBtn   = document.getElementById('noBtn');
+  const noSlot  = document.getElementById('noSlot');
+  const askCard = document.getElementById('askCard');
+  const resultCard = document.getElementById('resultCard');
+  const yesBtn  = document.getElementById('yesBtn');
+  const fxLayer = document.getElementById('fxLayer');
+
+  const SAFE_RADIUS = 130;   // how close is "too close"
+  let lastMove = 0;
+
+  function placeAtSlot(){
+    const r = noSlot.getBoundingClientRect();
+    noBtn.style.left = r.left + 'px';
+    noBtn.style.top  = r.top + 'px';
+  }
+  placeAtSlot();
+  window.addEventListener('resize', () => {
+    // keep it inside the viewport if the window is resized
+    const r = noBtn.getBoundingClientRect();
+    const w = window.innerWidth, h = window.innerHeight;
+    noBtn.style.left = Math.min(r.left, w - r.width - 12) + 'px';
+    noBtn.style.top  = Math.min(r.top,  h - r.height - 12) + 'px';
+  });
+
+  function fleeFrom(px, py){
+    const now = Date.now();
+    if (now - lastMove < 120) return; // small cooldown so it doesn't stutter
+    const rect = noBtn.getBoundingClientRect();
+    const cx = rect.left + rect.width / 2;
+    const cy = rect.top + rect.height / 2;
+    const dist = Math.hypot(px - cx, py - cy);
+    if (dist > SAFE_RADIUS) return;
+
+    lastMove = now;
+    noBtn.classList.remove('idle');
+
+    const w = window.innerWidth, h = window.innerHeight;
+    const margin = 14;
+    const bw = rect.width, bh = rect.height;
+
+    // direction away from the pointer
+    let dx = cx - px, dy = cy - py;
+    const len = Math.hypot(dx, dy) || 1;
+    dx /= len; dy /= len;
+
+    let targetX, targetY, tries = 0;
+    do {
+      const jump = 160 + Math.random() * 220;
+      const jitterAngle = (Math.random() - 0.5) * 1.4; // add some randomness to direction
+      const jdx = dx * Math.cos(jitterAngle) - dy * Math.sin(jitterAngle);
+      const jdy = dx * Math.sin(jitterAngle) + dy * Math.cos(jitterAngle);
+      targetX = cx + jdx * jump - bw / 2;
+      targetY = cy + jdy * jump - bh / 2;
+      targetX = Math.max(margin, Math.min(w - bw - margin, targetX));
+      targetY = Math.max(margin, Math.min(h - bh - margin, targetY));
+      tries++;
+    } while (Math.hypot(targetX + bw/2 - px, targetY + bh/2 - py) < SAFE_RADIUS && tries < 6);
+
+    noBtn.style.left = targetX + 'px';
+    noBtn.style.top  = targetY + 'px';
+    noBtn.style.rotate = (Math.random() * 16 - 8) + 'deg';
+
+    setTimeout(() => { if (!resultCard.classList.contains('active')) noBtn.classList.add('idle'); }, 900);
+  }
+
+  // desktop
+  window.addEventListener('mousemove', (e) => fleeFrom(e.clientX, e.clientY));
+
+  // touch: finger approaching or landing directly on it
+  window.addEventListener('touchstart', (e) => {
+    const t = e.touches[0];
+    fleeFrom(t.clientX, t.clientY);
+  }, {passive:true});
+  window.addEventListener('touchmove', (e) => {
+    const t = e.touches[0];
+    fleeFrom(t.clientX, t.clientY);
+  }, {passive:true});
+
+  // belt-and-suspenders: if it's ever somehow activated, just dodge again
+  noBtn.addEventListener('click', (e) => {
+    e.preventDefault();
+    fleeFrom(-9999, -9999); // force a jump regardless of pointer history
+  });
+
+  // ---------- YES ----------
+  function makeSparkles(n){
+    for (let i = 0; i < n; i++){
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = Math.random() * 100 + 'vw';
+      s.style.top  = Math.random() * 100 + 'vh';
+      s.style.setProperty('--s', (4 + Math.random() * 6) + 'px');
+      s.style.setProperty('--d', (Math.random() * 1.6) + 's');
+      fxLayer.appendChild(s);
+    }
+  }
+
+  function makeConfetti(n){
+    const colors = ['#FF6F59', '#FFC857', '#E85A45', '#FFB4A2', '#3D2B3D'];
+    for (let i = 0; i < n; i++){
+      const c = document.createElement('div');
+      c.className = 'confetti';
+      c.style.left = Math.random() * 100 + 'vw';
+      c.style.setProperty('--c', colors[i % colors.length]);
+      c.style.setProperty('--dur', (2.6 + Math.random() * 1.8) + 's');
+      c.style.setProperty('--delay', (Math.random() * 0.6) + 's');
+      fxLayer.appendChild(c);
+    }
+  }
+
+  yesBtn.addEventListener('click', () => {
+    askCard.style.display = 'none';
+    noBtn.style.display = 'none';
+    resultCard.classList.add('active');
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    makeSparkles(reduced ? 8 : 26);
+    makeConfetti(reduced ? 0 : 34);
+  });
+})();
+</script>
+
+</body>
+</html>
